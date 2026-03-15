@@ -1,0 +1,4 @@
+# Pester code-coverage output
+coverage.xml
+*.coverage.xml
+testResults*.xml
