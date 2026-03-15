@@ -466,6 +466,9 @@ Describe 'Invoke-PromptList' {
             catch [System.PlatformNotSupportedException] {
                 Set-ItResult -Skipped -Because '[Console]::CursorVisible getter is not supported on this platform'
             }
+            catch [System.IO.IOException] {
+                Set-ItResult -Skipped -Because '[Console]::CursorVisible getter requires a console handle (IOException)'
+            }
         }
     }
 
