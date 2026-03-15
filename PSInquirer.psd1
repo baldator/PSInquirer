@@ -12,7 +12,7 @@
 RootModule = 'PSInquirer.psm1'
 
 # Version number of this module.
-ModuleVersion = '1.0.0'
+ModuleVersion = '1.0.1'
 
 # Supported PSEditions
 # CompatiblePSEditions = @()
@@ -21,13 +21,13 @@ ModuleVersion = '1.0.0'
 GUID = 'a860f13a-cef5-4fd5-9045-5375a5fb44f4'
 
 # Author of this module
-Author = 'PSInquirer Contributors'
+Author = 'baldator'
 
 # Company or vendor of this module
-CompanyName = 'Unknown'
+CompanyName = 'pstools.tech'
 
 # Copyright statement for this module
-Copyright = '(c) PSInquirer Contributors. All rights reserved.'
+Copyright = 'MIT Licence.'
 
 # Description of the functionality provided by this module
 Description = 'Beautiful interactive CLI prompts for PowerShell, inspired by the Node.js inquirer package.'
@@ -101,7 +101,7 @@ PrivateData = @{
         # LicenseUri = ''
 
         # A URL to the main website for this project.
-        ProjectUri = 'https://github.com/esrklncc793/PSInquirer'
+        ProjectUri = 'https://github.com/baldator/PSInquirer'
 
         # A URL to an icon representing this module.
         # IconUri = ''
