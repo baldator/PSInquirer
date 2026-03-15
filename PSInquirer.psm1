@@ -32,14 +32,22 @@ function Read-ConsoleKey {
     return [Console]::ReadKey($true)
 }
 
+function Get-ConsoleWidth {
+    # Thin wrapper around [Console]::WindowWidth so tests can mock the console width.
+    # Returns a safe default when no console is attached (e.g. in CI/headless mode).
+    try { return [Console]::WindowWidth } catch { return 80 }
+}
+
 function Get-ConsoleCursorTop {
     # Thin wrapper around [Console]::CursorTop so tests can mock the initial row.
-    return [Console]::CursorTop
+    # Returns a safe default when no console is attached (e.g. in CI/headless mode).
+    try { return [Console]::CursorTop } catch { return 0 }
 }
 
 function Get-ConsoleBufferHeight {
     # Thin wrapper around [Console]::BufferHeight so tests can mock a small buffer.
-    return [Console]::BufferHeight
+    # Returns a safe default when no console is attached (e.g. in CI/headless mode).
+    try { return [Console]::BufferHeight } catch { return 50 }
 }
 
 function Write-MenuRow {
@@ -78,7 +86,7 @@ function Write-MenuRow {
         if ($SupportsVT) {
             # Bright Cyan via ANSI escape (always works in PS 7+; works in PS 5.1
             # when the terminal supports VT sequences).
-            [Console]::Write("`e[96m$line`e[0m")
+            try { [Console]::Write("`e[96m$line`e[0m") } catch { }
         }
         else {
             # Fallback for PS 5.1 on legacy Windows consoles without VT support.
@@ -86,7 +94,7 @@ function Write-MenuRow {
         }
     }
     else {
-        [Console]::Write($line)
+        try { [Console]::Write($line) } catch { }
     }
 }
 
@@ -132,7 +140,7 @@ function Invoke-PromptList {
     $selectedIndex = 0
 
     # Snapshot console geometry before drawing; used for cursor math on redraws.
-    $consoleWidth = [Console]::WindowWidth
+    $consoleWidth = Get-ConsoleWidth
 
     # Total lines the menu occupies: 1 question line + one row per choice.
     $totalLines = 1 + $Choices.Count
@@ -148,26 +156,26 @@ function Invoke-PromptList {
     $neededBottom = $menuStartRow + $totalLines
     if ($neededBottom -gt $bufferHeight) {
         $scrollBy = $neededBottom - $bufferHeight
-        for ($lineIndex = 0; $lineIndex -lt $scrollBy; $lineIndex++) { [Console]::WriteLine() }
+        for ($lineIndex = 0; $lineIndex -lt $scrollBy; $lineIndex++) { try { [Console]::WriteLine() } catch { } }
         $menuStartRow = [Math]::Max(0, $bufferHeight - $totalLines)
     }
 
     try {
         # Hide the cursor to prevent flickering while we redraw.
-        [Console]::CursorVisible = $false
+        try { [Console]::CursorVisible = $false } catch { }
 
         # ── initial draw ───────────────────────────────────────────────────────
 
         # Question line  "? <message>"
-        [Console]::SetCursorPosition(0, $menuStartRow)
+        try { [Console]::SetCursorPosition(0, $menuStartRow) } catch { }
         Write-Host "? $Message" -NoNewline
-        [Console]::WriteLine()
+        try { [Console]::WriteLine() } catch { }
 
         # Render each choice; the currently selected item is highlighted.
         for ($i = 0; $i -lt $Choices.Count; $i++) {
             Write-MenuRow -Text $Choices[$i] -Selected ($i -eq $selectedIndex) `
                           -ConsoleWidth $consoleWidth -SupportsVT $supportsVT
-            [Console]::WriteLine()
+            try { [Console]::WriteLine() } catch { }
         }
 
         # ── interaction loop ───────────────────────────────────────────────────
@@ -206,7 +214,7 @@ function Invoke-PromptList {
                 # Row offset: question occupies $menuStartRow; choices start one row below.
                 for ($i = 0; $i -lt $Choices.Count; $i++) {
                     # Reposition cursor to the start of choice row $i.
-                    [Console]::SetCursorPosition(0, $menuStartRow + 1 + $i)
+                    try { [Console]::SetCursorPosition(0, $menuStartRow + 1 + $i) } catch { }
                     Write-MenuRow -Text $Choices[$i] -Selected ($i -eq $selectedIndex) `
                                   -ConsoleWidth $consoleWidth -SupportsVT $supportsVT
                 }
@@ -218,18 +226,18 @@ function Invoke-PromptList {
         # Total lines occupied: 1 (question) + Choices.Count (choice rows).
         # Erase every rendered line by overwriting with spaces.
         for ($row = $menuStartRow; $row -lt ($menuStartRow + $totalLines); $row++) {
-            [Console]::SetCursorPosition(0, $row)
+            try { [Console]::SetCursorPosition(0, $row) } catch { }
             # Full-width blank prevents ghost characters from the previous draw.
-            [Console]::Write(' ' * ([Math]::Max(0, $consoleWidth - 1)))
+            try { [Console]::Write(' ' * ([Math]::Max(0, $consoleWidth - 1))) } catch { }
         }
 
         # Return the cursor to the very start of the prompt line.
-        [Console]::SetCursorPosition(0, $menuStartRow)
+        try { [Console]::SetCursorPosition(0, $menuStartRow) } catch { }
 
         # Print the answered prompt: "? <message> <answer>" with the answer in green.
         Write-Host "? $Message " -NoNewline
         if ($supportsVT) {
-            [Console]::WriteLine("`e[32m$($Choices[$selectedIndex])`e[0m")
+            try { [Console]::WriteLine("`e[32m$($Choices[$selectedIndex])`e[0m") } catch { }
         }
         else {
             Write-Host $Choices[$selectedIndex] -ForegroundColor Green
@@ -237,7 +245,7 @@ function Invoke-PromptList {
     }
     finally {
         # Always restore the cursor – even if the user presses Ctrl+C.
-        [Console]::CursorVisible = $true
+        try { [Console]::CursorVisible = $true } catch { }
     }
 
     # Output the selected value to the pipeline.

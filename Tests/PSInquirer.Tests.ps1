@@ -73,7 +73,8 @@ Describe 'Get-VTSupport' {
                 }
                 else {
                     # No mock needed -- we are already running on PS 7+.
-                    Get-VTSupport | Should -BeTrue}
+                    Get-VTSupport | Should -BeTrue
+                }
             }
         }
     }
@@ -285,6 +286,12 @@ Describe 'Invoke-PromptList' {
 
         # Default: return Enter immediately so the first item is selected.
         Mock -ModuleName PSInquirer Read-ConsoleKey { return $script:EnterKey }
+
+        # Stub console geometry so tests never touch the real console handle.
+        # This prevents IOException in headless/CI environments (no TTY attached).
+        Mock -ModuleName PSInquirer Get-ConsoleWidth       { return 80 }
+        Mock -ModuleName PSInquirer Get-ConsoleCursorTop   { return 0  }
+        Mock -ModuleName PSInquirer Get-ConsoleBufferHeight { return 50 }
     }
 
     # ── Return value ───────────────────────────────────────────────────────────
