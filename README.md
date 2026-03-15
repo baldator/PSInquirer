@@ -2,7 +2,7 @@
 
 
 
-![PSInquirer logo](PSInquirer.logo.jpg)
+![PSInquirer logo](psinquirer.logo.jpg)
 
 [![GitHub last commit (branch)](https://img.shields.io/github/last-commit/baldator/PSInquirer/main.svg)](https://github.com/baldator/PSInquirer/commits/main)
 [![Build Status](https://github.com/baldator/PSInquirer/actions/workflows/ci.yml/badge.svg)](https://github.com/baldator/PSInquirer/actions)

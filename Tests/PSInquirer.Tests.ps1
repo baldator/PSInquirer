@@ -437,13 +437,17 @@ Describe 'Invoke-PromptList' {
         It 'restores cursor visibility to $true after a normal run' {
             Invoke-PromptList -Message 'Pick' -Choices @('A', 'B') | Out-Null
 
-            # [Console]::CursorVisible getter is not available on all platforms
-            # (Linux raises PlatformNotSupportedException). Skip gracefully.
+            # [Console]::CursorVisible getter is unavailable on some platforms:
+            # Linux raises PlatformNotSupportedException; Windows CI without a
+            # console handle raises IOException.  Skip gracefully in both cases.
             try {
                 [Console]::CursorVisible | Should -BeTrue
             }
             catch [System.PlatformNotSupportedException] {
                 Set-ItResult -Skipped -Because '[Console]::CursorVisible getter is not supported on this platform'
+            }
+            catch [System.IO.IOException] {
+                Set-ItResult -Skipped -Because '[Console]::CursorVisible getter requires a console handle (IOException)'
             }
         }
 
